@@ -2,7 +2,16 @@ from datetime import datetime
 from enum import Enum
 from zoneinfo import ZoneInfo
 
+from app.core.constants import (
+    GREETING_DAY,
+    GREETING_EVENING,
+    GREETING_MORNING,
+    GREETING_NIGHT,
+    NEW_USER_GREETING_BODY,
+    RETURNING_USER_GREETING_BODY,
+)
 from app.core.settings import settings
+
 
 MORNING_HOUR_START = 5
 DAY_HOUR_START = 12
@@ -20,13 +29,14 @@ class DayPeriod(str, Enum):
 
 
 DAY_PERIOD_GREETING: dict[DayPeriod, str] = {
-    DayPeriod.MORNING: "Доброго ранку",
-    DayPeriod.DAY: "Доброго дня",
-    DayPeriod.EVENING: "Доброго вечора",
-    DayPeriod.NIGHT: "Доброї ночі",
+    DayPeriod.MORNING: GREETING_MORNING,
+    DayPeriod.DAY: GREETING_DAY,
+    DayPeriod.EVENING: GREETING_EVENING,
+    DayPeriod.NIGHT: GREETING_NIGHT,
 }
 
-START_GREETING_BODY = "я майстер манікюру Валерія, дякую що обрали мене, пропоную заповнити невеличку анкету"
+# Backward-compatible alias used by older tests/imports.
+START_GREETING_BODY = NEW_USER_GREETING_BODY
 
 
 def resolve_day_period(hour: int) -> DayPeriod:
@@ -40,11 +50,22 @@ def resolve_day_period(hour: int) -> DayPeriod:
     return DayPeriod.NIGHT
 
 
-def build_start_greeting(*, now: datetime | None = None) -> str:
-    """Build Ukrainian start greeting for the current local time."""
+def build_start_greeting(
+    *,
+    is_new_user: bool,
+    name: str | None = None,
+    now: datetime | None = None,
+) -> str:
+    """Build Ukrainian start greeting for time, user type and optional name."""
     timezone = ZoneInfo(settings.scheduler.timezone)
     current = now or datetime.now(tz=timezone)
     current = current.replace(tzinfo=timezone) if current.tzinfo is None else current.astimezone(timezone)
 
     period = resolve_day_period(current.hour)
-    return f"{DAY_PERIOD_GREETING[period]}, {START_GREETING_BODY}"
+    body = NEW_USER_GREETING_BODY if is_new_user else RETURNING_USER_GREETING_BODY
+    time_greeting = DAY_PERIOD_GREETING[period]
+    normalized_name = name.strip() if name else ""
+
+    if normalized_name:
+        return f"{time_greeting}, {normalized_name}! {body}"
+    return f"{time_greeting}, {body}"

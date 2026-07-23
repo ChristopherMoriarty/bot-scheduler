@@ -1,0 +1,10 @@
+"""Shared Ukrainian bot alerts and short replies."""
+
+INVALID_ID_ALERT = "Невірний ідентифікатор"
+OFFER_NOT_FOUND_ALERT = "Послугу не знайдено"
+INVALID_CHOICE_ALERT = "Невірний вибір"
+INVALID_PAGE_ALERT = "Невірна сторінка"
+INVALID_DATE_ALERT = "Невірна дата"
+INVALID_TIME_ALERT = "Невірний час"
+SLOT_TAKEN_ALERT = "Цей слот вже зайнятий"
+STALE_CALLBACK_ALERT = "Ця дія вже неактуальна. Оберіть пункт у меню."

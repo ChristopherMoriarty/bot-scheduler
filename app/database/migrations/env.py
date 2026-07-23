@@ -12,6 +12,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from app.core.settings import settings  # noqa: E402
 from app.models import Base  # noqa: E402
 import app.models.appointment  # noqa: E402, F401
+import app.models.master_contact  # noqa: E402, F401
 import app.models.offer  # noqa: E402, F401
 import app.models.user  # noqa: E402, F401
 

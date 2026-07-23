@@ -1,0 +1,26 @@
+"""Callback data prefixes and payload tokens."""
+
+OFFER_DELETE_CALLBACK_PREFIX = "offer_delete:"
+OFFER_SELECT_CALLBACK_PREFIX = "offer_select:"
+OFFER_SELECT_DONE_CALLBACK = "offer_select_done"
+OFFER_TYPE_MAIN = "main"
+OFFER_TYPE_EXTRA = "extra"
+
+EXTRA_NEEDED_CALLBACK_PREFIX = "extra_needed:"
+EXTRA_NEEDED_YES = "yes"
+EXTRA_NEEDED_NO = "no"
+EXTRA_OFFER_SELECT_CALLBACK_PREFIX = "extra_offer_select:"
+EXTRA_OFFER_SELECT_DONE_CALLBACK = "extra_offer_select_done"
+
+QUESTIONNAIRE_CONFIRM_CALLBACK_PREFIX = "questionnaire_confirm:"
+QUESTIONNAIRE_CONFIRM_YES = "yes"
+QUESTIONNAIRE_CONFIRM_NO = "no"
+
+QUESTIONNAIRE_EDIT_CALLBACK_PREFIX = "questionnaire_edit:"
+QUESTIONNAIRE_EDIT_TIME = "time"
+QUESTIONNAIRE_EDIT_OFFERS = "offers"
+QUESTIONNAIRE_EDIT_EXTRAS = "extras"
+
+SLOT_DATE_CALLBACK_PREFIX = "slot_date:"
+SLOT_DATE_PAGE_CALLBACK_PREFIX = "slot_date_page:"
+SLOT_TIME_CALLBACK_PREFIX = "slot_time:"

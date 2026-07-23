@@ -102,7 +102,7 @@ max-public-methods = 30
 
 [lint.per-file-ignores]
 "__init__.py" = ["F401"]
-"tests/**" = ["ARG001", "ARG004", "D103", "DTZ001", "PLR2004", "S101"]
+"tests/**" = ["ARG001", "ARG004", "D103", "DTZ001", "FURB157", "PLR2004", "S101"]
 "app/database/migrations/**" = ["D", "INP001"]
 
 [format]

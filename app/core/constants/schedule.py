@@ -1,0 +1,32 @@
+"""Ukrainian texts for admin schedule (Розклад) browse flow."""
+
+ADMIN_SCHEDULE_TITLE = "<b>📅 Розклад</b>"
+ADMIN_SCHEDULE_DAY_TITLE = "<b>📅 Записи на {day}</b>"
+ADMIN_SCHEDULE_DAY_EMPTY = "На {day} записів немає."
+ADMIN_SCHEDULE_DAY_BUTTON = "{day_label} · {count_label}"
+ADMIN_SCHEDULE_APPT_BUTTON = "{time} · {client} · ~{duration} хв"
+ADMIN_SCHEDULE_DETAILS = (
+    "<b>📝 Запис #{appointment_id}</b>\n"
+    "👤 Клієнт: {name}\n"
+    "📱 Телефон: {phone}\n"
+    "✈️ Telegram: {telegram}\n"
+    "📅 Коли: {slot}\n"
+    "⏱ Тривалість: ~{duration} хв\n\n"
+    "💅 Послуги:\n{offers}"
+)
+ADMIN_SCHEDULE_BACK_DAYS = "‹ До днів"
+ADMIN_SCHEDULE_BACK_DAY = "‹ До записів дня"
+ADMIN_SCHEDULE_UNKNOWN_CLIENT = "Без імені"
+ADMIN_SCHEDULE_COUNT_ONE = "{count} запис"
+ADMIN_SCHEDULE_COUNT_FEW = "{count} записи"
+ADMIN_SCHEDULE_COUNT_MANY = "{count} записів"
+ADMIN_SCHEDULE_NOT_FOUND = "Запис не знайдено."
+ADMIN_SCHEDULE_PAGE_PREV = "‹ Назад"
+ADMIN_SCHEDULE_PAGE_NEXT = "Далі ›"
+ADMIN_SCHEDULE_DAYS_PER_PAGE = 7
+
+ADMIN_SCHEDULE_DAY_CALLBACK_PREFIX = "adm_sch_day:"
+ADMIN_SCHEDULE_DAY_PAGE_CALLBACK_PREFIX = "adm_sch_page:"
+ADMIN_SCHEDULE_APPT_CALLBACK_PREFIX = "adm_sch_appt:"
+ADMIN_SCHEDULE_BACK_DAYS_CALLBACK = "adm_sch_back_days"
+ADMIN_SCHEDULE_BACK_DAY_CALLBACK_PREFIX = "adm_sch_back_day:"

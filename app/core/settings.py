@@ -1,8 +1,9 @@
+from datetime import time
 from enum import Enum
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,6 +28,12 @@ class BotSettings(BaseModel):
 
     token: str
     parse_mode: str = "HTML"
+
+
+class AdminSettings(BaseModel):
+    """Admin access configuration."""
+
+    telegram_ids: list[int] = Field(default_factory=list)
 
 
 class LoggerSettings(BaseModel):
@@ -71,13 +78,28 @@ class SchedulerSettings(BaseModel):
     timezone: str = "Europe/Kyiv"
 
 
+class ScheduleSettings(BaseModel):
+    """Master working schedule used for slot generation."""
+
+    day_start: time = time(10, 0)
+    day_end: time = time(20, 0)
+    slot_step_minutes: int = Field(default=15, gt=0)
+    buffer_minutes: int = Field(default=0, ge=0)
+    lead_time_minutes: int = Field(default=60, ge=0)
+    horizon_days: int = Field(default=14, gt=0)
+    # Monday=0 ... Sunday=6 (Sunday is a day off)
+    workdays: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5])
+
+
 class Settings(BaseSettings):
     """Application settings."""
 
     bot: BotSettings
+    admin: AdminSettings = AdminSettings()
     logger: LoggerSettings = LoggerSettings()
     database: DatabaseSettings = DatabaseSettings()
     scheduler: SchedulerSettings = SchedulerSettings()
+    schedule: ScheduleSettings = ScheduleSettings()
 
     model_config = SettingsConfigDict(
         env_file=(PROJECT_ROOT / ".env"),
