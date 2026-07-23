@@ -1,0 +1,111 @@
+# Ruff configuration file
+# https://docs.astral.sh/ruff/configuration/
+
+target-version = "py311"
+line-length = 120
+
+extend-exclude = [
+    ".cache",
+    ".pytest_cache",
+    "data",
+    "docs",
+    "resources",
+    ".venv",
+    "__pypackages__",
+    "venv",
+    "migrations",
+]
+
+[lint]
+select = [
+    "F",
+    "E",
+    "W",
+    "C90",
+    "I",
+    "N",
+    "D",
+    "UP",
+    "ASYNC",
+    "S",
+    "FBT",
+    "B",
+    "A",
+    "COM",
+    "C4",
+    "DTZ",
+    "ISC",
+    "PIE",
+    "PT",
+    "RSE",
+    "RET",
+    "SIM",
+    "ARG",
+    "PTH",
+    "TD",
+    "PGH",
+    "PL",
+    "TRY",
+    "PERF",
+    "FURB",
+    "RUF",
+    "Q",
+    "T10",
+]
+
+ignore = [
+    "D100",
+    "D104",
+    "S101",
+    "I001",
+    "TRY401",
+    "D107",
+    "D205",
+    "D212",
+    "D400",
+    "D202",
+    "D415",
+    "D204",
+    "D301",
+    "D404",
+    "D401",
+    "D407",
+    "D413",
+    "TD002",
+    "TD003",
+    "TD004",
+    "B008",
+    "E731",
+    "TRY003",
+    "TRY400",
+    "B904",
+    "DTZ003",
+    "DTZ005",
+    "FBT001",
+    "FBT002",
+    "ISC001",
+    "PGH003",
+    "PTH110",
+    "RUF001",
+    "S314",
+    "S405",
+    "PLC0415",
+    "PLC2801",
+]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-args = 10
+max-public-methods = 30
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/**" = ["ARG001", "ARG004", "D103", "PLR2004", "S101"]
+"app/database/migrations/**" = ["D", "INP001"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
