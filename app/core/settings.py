@@ -76,6 +76,8 @@ class SchedulerSettings(BaseModel):
 
     enabled: bool = True
     timezone: str = "Europe/Kyiv"
+    reminder_hours_before: int = Field(default=24, gt=0)
+    poll_interval_minutes: int = Field(default=5, gt=0)
 
 
 class ScheduleSettings(BaseModel):

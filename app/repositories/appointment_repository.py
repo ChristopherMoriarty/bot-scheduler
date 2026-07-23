@@ -6,6 +6,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.appointment import Appointment
 from app.models.offer import Offer
+from app.models.user import User
 
 
 class AppointmentRepository:
@@ -136,10 +137,52 @@ class AppointmentRepository:
         *,
         scheduled_at: datetime,
     ) -> Appointment:
-        """Update appointment start time."""
+        """Update appointment start time and reset reminder flag."""
         appointment.scheduled_at = scheduled_at
+        appointment.reminder_sent_at = None
         await self._session.flush()
         return appointment
+
+    async def mark_reminder_sent(
+        self,
+        appointment: Appointment,
+        *,
+        sent_at: datetime,
+    ) -> Appointment:
+        """Mark that a client reminder was sent for this appointment."""
+        appointment.reminder_sent_at = sent_at
+        await self._session.flush()
+        return appointment
+
+    async def list_due_for_reminder(
+        self,
+        *,
+        now: datetime,
+        before: datetime,
+    ) -> list[Appointment]:
+        """
+        Return upcoming appointments that need a reminder.
+
+        Includes appointments with ``now < scheduled_at <= before`` that have
+        not been reminded yet and belong to real Telegram users.
+        """
+        stmt = (
+            select(Appointment)
+            .join(User, User.id == Appointment.user_id)
+            .where(
+                Appointment.scheduled_at > now,
+                Appointment.scheduled_at <= before,
+                Appointment.reminder_sent_at.is_(None),
+                User.telegram_id > 0,
+            )
+            .options(
+                selectinload(Appointment.offers),
+                selectinload(Appointment.user),
+            )
+            .order_by(Appointment.scheduled_at)
+        )
+        result = await self._session.scalars(stmt)
+        return list(result.all())
 
     async def replace_offers(
         self,

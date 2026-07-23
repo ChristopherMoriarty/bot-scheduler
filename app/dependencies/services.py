@@ -10,7 +10,7 @@ from app.dependencies.repositories import (
 )
 from app.services.appointments import AppointmentService
 from app.services.contacts import MasterContactService
-from app.services.notifications import AdminNotifyService
+from app.services.notifications import AdminNotifyService, ClientNotifyService
 from app.services.offers import OfferService
 from app.services.questionnaire import QuestionnaireService
 from app.services.slots import SlotService
@@ -63,6 +63,15 @@ def get_admin_notify_service(bot: Bot) -> AdminNotifyService:
     return AdminNotifyService(
         bot=bot,
         admin_telegram_ids=settings.admin.telegram_ids,
+        timezone=settings.scheduler.timezone,
+        buffer_minutes=settings.schedule.buffer_minutes,
+    )
+
+
+def get_client_notify_service(bot: Bot) -> ClientNotifyService:
+    """Build ClientNotifyService bound to the given bot."""
+    return ClientNotifyService(
+        bot=bot,
         timezone=settings.scheduler.timezone,
         buffer_minutes=settings.schedule.buffer_minutes,
     )

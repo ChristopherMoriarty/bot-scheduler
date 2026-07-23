@@ -45,6 +45,10 @@ class Appointment(Base):
         DateTime(timezone=True),
         nullable=False,
     )
+    reminder_sent_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
 
     user: Mapped[User] = relationship(back_populates="appointments")
     offers: Mapped[list[Offer]] = relationship(

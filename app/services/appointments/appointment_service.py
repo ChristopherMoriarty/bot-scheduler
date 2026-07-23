@@ -138,6 +138,33 @@ class AppointmentService:
         """Return all appointments for a user ordered by time."""
         return await self._repository.list_for_user(user_id=user_id)
 
+    async def list_due_for_reminder(
+        self,
+        *,
+        now: datetime | None = None,
+        hours_before: int = 24,
+    ) -> list[Appointment]:
+        """Return appointments due for a client reminder within ``hours_before``."""
+        current = self._ensure_timezone(now or datetime.now(tz=self._timezone))
+        before = current + timedelta(hours=hours_before)
+        return await self._repository.list_due_for_reminder(
+            now=current,
+            before=before,
+        )
+
+    async def mark_reminder_sent(
+        self,
+        appointment: Appointment,
+        *,
+        sent_at: datetime | None = None,
+    ) -> Appointment:
+        """Persist that a reminder was delivered for the appointment."""
+        current = self._ensure_timezone(sent_at or datetime.now(tz=self._timezone))
+        return await self._repository.mark_reminder_sent(
+            appointment,
+            sent_at=current,
+        )
+
     def format_appointments_count(self, count: int) -> str:
         """Ukrainian plural label for appointment counts."""
         return format_ua_count(
