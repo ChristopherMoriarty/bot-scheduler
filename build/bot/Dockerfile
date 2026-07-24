@@ -20,5 +20,8 @@ ENV PYTHONUNBUFFERED=1 \
 
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY app ./app
+COPY build/bot/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["python", "-m", "app.main"]
