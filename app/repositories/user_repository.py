@@ -65,6 +65,11 @@ class UserRepository:
         await self._session.refresh(user)
         return user
 
+    async def delete(self, user: User) -> None:
+        """Delete a user and cascaded appointments."""
+        await self._session.delete(user)
+        await self._session.flush()
+
     async def list_clients_with_appointment_counts(
         self,
         *,

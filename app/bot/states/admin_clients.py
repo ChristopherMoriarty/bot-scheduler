@@ -6,3 +6,4 @@ class AdminClientsStates(StatesGroup):
 
     list = State()
     details = State()
+    confirm_delete = State()

@@ -17,7 +17,7 @@ from app.core.constants import (
     USER_NOTES_MAX_LENGTH,
     USER_PHONE_MAX_LENGTH,
 )
-from app.exceptions.user import InvalidUserValueError, UserNotFoundError
+from app.exceptions.user import InvalidUserValueError, UserDeleteForbiddenError, UserNotFoundError
 from app.models.user import User
 from app.repositories.user_repository import (
     ClientWithAppointmentsCount,
@@ -228,6 +228,21 @@ class UserService:
         user.phone = phone
         await self._repository.save(user)
         return user
+
+    async def delete_user(
+        self,
+        *,
+        user_id: int,
+        protected_telegram_ids: list[int] | None = None,
+    ) -> None:
+        """Delete a client by id, blocking protected telegram accounts."""
+        user = await self.get_by_id(user_id=user_id)
+        protected = set(protected_telegram_ids or [])
+        if user.telegram_id in protected:
+            raise UserDeleteForbiddenError(
+                f"User id={user_id} telegram_id={user.telegram_id} is protected",
+            )
+        await self._repository.delete(user)
 
     async def list_clients(
         self,

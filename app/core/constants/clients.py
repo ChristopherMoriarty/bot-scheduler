@@ -22,7 +22,17 @@ ADMIN_CLIENTS_DETAILS = (
     "<b>Минулі записи:</b>\n{past}"
 )
 ADMIN_CLIENTS_APPOINTMENT_LINE = "• {slot} — {offers} · {price} грн"
+ADMIN_CLIENTS_DELETE = "🗑 Видалити клієнта"
+ADMIN_CLIENTS_DELETE_CONFIRM = "🗑 Видалити клієнта <b>{name}</b>?\nУсі його записи також буде видалено."
+ADMIN_CLIENTS_DELETE_YES = "✅ Так, видалити"
+ADMIN_CLIENTS_DELETE_NO = "❌ Ні"
+ADMIN_CLIENTS_DELETED = "✅ Клієнта видалено."
+ADMIN_CLIENTS_DELETE_FORBIDDEN = "Не можна видалити адміністратора."
 
 ADMIN_CLIENTS_PAGE_CALLBACK_PREFIX = "adm_clients_page:"
 ADMIN_CLIENTS_VIEW_CALLBACK_PREFIX = "adm_client:"
 ADMIN_CLIENTS_BACK_CALLBACK = "adm_clients_back"
+ADMIN_CLIENTS_DELETE_CALLBACK_PREFIX = "adm_client_del:"
+ADMIN_CLIENTS_DELETE_CONFIRM_CALLBACK_PREFIX = "adm_client_delc:"
+ADMIN_CLIENTS_DELETE_YES_KEY = "yes"
+ADMIN_CLIENTS_DELETE_NO_KEY = "no"

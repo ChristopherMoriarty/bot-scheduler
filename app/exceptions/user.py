@@ -8,3 +8,7 @@ class UserNotFoundError(UserError):
 
 class InvalidUserValueError(UserError):
     """Raised when user profile input values are invalid."""
+
+
+class UserDeleteForbiddenError(UserError):
+    """Raised when a user cannot be deleted (e.g. admin account)."""

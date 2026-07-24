@@ -111,3 +111,47 @@ async def test_format_admin_client_details(session: AsyncSession) -> None:
     assert "10.05.2026" in text
     assert "01.08.2026" in text
     assert "500 грн" in text
+
+
+@pytest.mark.asyncio
+async def test_delete_user_cascades_appointments(session: AsyncSession) -> None:
+    user_service = get_user_service(session)
+    offer_service = get_offer_service(session)
+    appointment_service = get_appointment_service(session)
+
+    user = await user_service.get_or_create_from_telegram(telegram_id=820)
+    await user_service.update_profile(user, name="Катя", phone="+380931112233")
+    offer = await offer_service.create_offer(
+        name="Манікюр",
+        price=Decimal("500"),
+        duration_minutes=60,
+    )
+    await appointment_service.create_appointment(
+        user_id=user.id,
+        scheduled_at=datetime(2026, 7, 24, 11, 0, tzinfo=TZ),
+        offers=[offer],
+    )
+    await session.commit()
+
+    await user_service.delete_user(user_id=user.id)
+    await session.commit()
+
+    clients, _ = await user_service.list_clients(page=0, page_size=10)
+    assert clients == []
+    assert await appointment_service.list_for_user(user_id=user.id) == []
+
+
+@pytest.mark.asyncio
+async def test_delete_user_blocks_protected_admin(session: AsyncSession) -> None:
+    from app.exceptions.user import UserDeleteForbiddenError
+
+    user_service = get_user_service(session)
+    user = await user_service.get_or_create_from_telegram(telegram_id=7270218778)
+    await user_service.update_profile(user, name="Admin", phone="+380501112233")
+    await session.commit()
+
+    with pytest.raises(UserDeleteForbiddenError):
+        await user_service.delete_user(
+            user_id=user.id,
+            protected_telegram_ids=[7270218778],
+        )
