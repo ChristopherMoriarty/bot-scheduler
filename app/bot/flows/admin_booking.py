@@ -25,7 +25,7 @@ async def start_admin_booking_flow(
     message: Message,
     state: FSMContext,
 ) -> None:
-    """Start admin booking: name → phone → offers → extras → time → confirm."""
+    """Start admin booking: name → phone → notes → offers → extras → time → confirm."""
     await state.set_state(AdminBookingStates.enter_name)
     await state.update_data(
         selected_offer_ids=[],
@@ -36,6 +36,7 @@ async def start_admin_booking_flow(
         pending_offer_ids=None,
         client_name=None,
         client_phone=None,
+        client_notes=None,
     )
     await message.answer(ADMIN_BOOKING_NAME_PROMPT)
 
@@ -70,16 +71,18 @@ async def show_admin_booking_confirmation(
     data = await state.get_data()
     name = data.get("client_name")
     phone = data.get("client_phone")
+    notes = data.get("client_notes")
     slot_raw = data.get("selected_slot_at")
     duration = data.get("selected_duration_minutes")
-    if not name or not phone or not slot_raw or duration is None:
+    if not name or (not phone and not notes) or not slot_raw or duration is None:
         await message.answer(ADMIN_BOOKING_INCOMPLETE)
         await state.clear()
         return
 
     summary = await questionnaire_service.format_confirmation_summary(
         name=name,
-        phone=phone,
+        phone=phone or "—",
+        notes=notes,
         slot_at=datetime.fromisoformat(slot_raw),
         duration_minutes=int(duration),
         main_offer_ids=list(data.get("selected_offer_ids") or []),

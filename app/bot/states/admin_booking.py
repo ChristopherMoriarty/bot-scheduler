@@ -6,6 +6,7 @@ class AdminBookingStates(StatesGroup):
 
     enter_name = State()
     enter_phone = State()
+    enter_notes = State()
     select_offer = State()
     ask_extra_needed = State()
     select_extra_offer = State()

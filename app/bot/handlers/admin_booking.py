@@ -38,9 +38,15 @@ from app.core.constants import (
     ADMIN_BOOKING_INCOMPLETE,
     ADMIN_BOOKING_NAME_ACCEPTED,
     ADMIN_BOOKING_NAME_INVALID,
+    ADMIN_BOOKING_NOTES_ACCEPTED,
+    ADMIN_BOOKING_NOTES_INVALID,
+    ADMIN_BOOKING_NOTES_PROMPT,
+    ADMIN_BOOKING_NOTES_REQUIRED,
+    ADMIN_BOOKING_NOTES_SKIPPED,
     ADMIN_BOOKING_PHONE_ACCEPTED,
     ADMIN_BOOKING_PHONE_INVALID,
     ADMIN_BOOKING_PHONE_PROMPT,
+    ADMIN_BOOKING_PHONE_SKIPPED,
     ADMIN_BOOKING_SUCCESS,
     EXTRA_NEEDED_CALLBACK_PREFIX,
     EXTRA_OFFER_SELECT_CALLBACK_PREFIX,
@@ -110,17 +116,48 @@ async def process_client_phone(
     message: Message,
     state: FSMContext,
     user_service: UserService,
-    questionnaire_service: QuestionnaireService,
 ) -> None:
-    """Validate client phone and continue to offers."""
+    """Validate optional client phone and ask for notes."""
     try:
-        phone = user_service.parse_phone(message.text or "")
+        phone = user_service.parse_optional_phone(message.text or "")
     except InvalidUserValueError:
         await message.answer(ADMIN_BOOKING_PHONE_INVALID)
         return
 
     await state.update_data(client_phone=phone)
-    await message.answer(ADMIN_BOOKING_PHONE_ACCEPTED.format(phone=phone))
+    if phone:
+        await message.answer(ADMIN_BOOKING_PHONE_ACCEPTED.format(phone=phone))
+    else:
+        await message.answer(ADMIN_BOOKING_PHONE_SKIPPED)
+    await state.set_state(AdminBookingStates.enter_notes)
+    await message.answer(ADMIN_BOOKING_NOTES_PROMPT)
+
+
+@router.message(AdminBookingStates.enter_notes, F.text)
+async def process_client_notes(
+    message: Message,
+    state: FSMContext,
+    user_service: UserService,
+    questionnaire_service: QuestionnaireService,
+) -> None:
+    """Validate optional notes; require phone or notes before continuing."""
+    data = await state.get_data()
+    phone = data.get("client_phone")
+    try:
+        notes = user_service.parse_optional_notes(message.text or "")
+    except InvalidUserValueError:
+        await message.answer(ADMIN_BOOKING_NOTES_INVALID)
+        return
+
+    if not phone and not notes:
+        await message.answer(ADMIN_BOOKING_NOTES_REQUIRED)
+        return
+
+    await state.update_data(client_notes=notes)
+    if notes:
+        await message.answer(ADMIN_BOOKING_NOTES_ACCEPTED.format(notes=notes))
+    else:
+        await message.answer(ADMIN_BOOKING_NOTES_SKIPPED)
     await show_admin_booking_offers(
         message=message,
         state=state,
@@ -417,8 +454,9 @@ async def callback_confirm_booking(
     data = await state.get_data()
     name = data.get("client_name")
     phone = data.get("client_phone")
+    notes = data.get("client_notes")
     slot_raw = data.get("selected_slot_at")
-    if not name or not phone or not slot_raw:
+    if not name or (not phone and not notes) or not slot_raw:
         await callback.message.answer(ADMIN_BOOKING_INCOMPLETE)
         await state.clear()
         return
@@ -441,7 +479,11 @@ async def callback_confirm_booking(
         )
         return
 
-    user = await user_service.get_or_create_by_phone(name=name, phone=phone)
+    user = await user_service.get_or_create_walk_in(
+        name=name,
+        phone=phone,
+        notes=notes,
+    )
     main_offers = await questionnaire_service.resolve_selected_offers(
         list(data.get("selected_offer_ids") or []),
     )

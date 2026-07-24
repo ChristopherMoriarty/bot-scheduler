@@ -207,6 +207,7 @@ class AppointmentService:
         return ADMIN_CLIENTS_DETAILS.format(
             name=user.name or ADMIN_CLIENTS_UNKNOWN_NAME,
             phone=user.phone or "—",
+            notes=user.notes or "—",
             telegram=telegram,
             count_label=self.format_appointments_count(len(appointments)),
             upcoming=self._format_client_appointment_lines(upcoming),
@@ -448,6 +449,7 @@ class AppointmentService:
             appointment_id=appointment.id,
             name=(user.name if user is not None and user.name else "—"),
             phone=(user.phone if user is not None and user.phone else "—"),
+            notes=(user.notes if user is not None and user.notes else "—"),
             telegram=telegram,
             slot=local.strftime("%d.%m.%Y %H:%M"),
             duration=self.appointment_duration_minutes(appointment),

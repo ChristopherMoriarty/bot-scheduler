@@ -37,9 +37,29 @@ def test_admin_menu_appointments_label() -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_or_create_by_phone_creates_offline_client(
-    session: AsyncSession,
-) -> None:
+async def test_get_or_create_walk_in_without_phone(session: AsyncSession) -> None:
+    user_service = get_user_service(session)
+
+    user = await user_service.get_or_create_walk_in(
+        name="Оля",
+        phone=None,
+        notes="Instagram @olya_nails",
+    )
+    await session.commit()
+
+    assert user.name == "Оля"
+    assert user.phone is None
+    assert user.notes == "Instagram @olya_nails"
+    assert user.telegram_id < 0
+
+
+@pytest.mark.asyncio
+async def test_parse_optional_phone_and_notes(session: AsyncSession) -> None:
+    user_service = get_user_service(session)
+    assert user_service.parse_optional_phone("-") is None
+    assert user_service.parse_optional_phone("+380501112233") == "+380501112233"
+    assert user_service.parse_optional_notes("-") is None
+    assert user_service.parse_optional_notes("TG @client") == "TG @client"
     user_service = get_user_service(session)
 
     user = await user_service.get_or_create_by_phone(

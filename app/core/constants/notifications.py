@@ -7,6 +7,7 @@ ADMIN_APPOINTMENT_OFFERS_AND_TIME_CHANGED_TITLE = "✏️ Змінено пос�
 ADMIN_APPOINTMENT_NOTIFY_BODY = (
     "👤 Клієнт: {name}\n"
     "📱 Телефон: {phone}\n"
+    "💬 Примітка: {notes}\n"
     "✈️ Telegram: {telegram}\n"
     "📅 Коли: {slot}\n"
     "⏱ Тривалість: {duration} хв\n"

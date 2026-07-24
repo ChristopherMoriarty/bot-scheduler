@@ -9,6 +9,7 @@ ADMIN_SCHEDULE_DETAILS = (
     "<b>📝 Запис #{appointment_id}</b>\n"
     "👤 Клієнт: {name}\n"
     "📱 Телефон: {phone}\n"
+    "💬 Примітка: {notes}\n"
     "✈️ Telegram: {telegram}\n"
     "📅 Коли: {slot}\n"
     "⏱ Тривалість: ~{duration} хв\n\n"

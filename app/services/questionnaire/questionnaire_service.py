@@ -6,6 +6,7 @@ from app.core.constants import (
     QUESTIONNAIRE_CONFIRM_EXTRAS_HEADER,
     QUESTIONNAIRE_CONFIRM_HEADER,
     QUESTIONNAIRE_CONFIRM_NAME,
+    QUESTIONNAIRE_CONFIRM_NOTES,
     QUESTIONNAIRE_CONFIRM_OFFERS_HEADER,
     QUESTIONNAIRE_CONFIRM_PHONE,
     QUESTIONNAIRE_CONFIRM_PROFILE_NOTE,
@@ -83,6 +84,7 @@ class QuestionnaireService:
         extra_offer_ids: list[int],
         timezone: str,
         include_profile_note: bool = True,
+        notes: str | None = None,
     ) -> str:
         """Build a human-readable questionnaire summary for final confirmation."""
         main_offers = await self.resolve_selected_offers(main_offer_ids)
@@ -93,14 +95,20 @@ class QuestionnaireService:
             "",
             QUESTIONNAIRE_CONFIRM_NAME.format(name=name),
             QUESTIONNAIRE_CONFIRM_PHONE.format(phone=phone),
-            QUESTIONNAIRE_CONFIRM_SLOT.format(
-                slot=local_slot.strftime("%d.%m.%Y %H:%M"),
-            ),
-            QUESTIONNAIRE_CONFIRM_DURATION.format(duration_minutes=duration_minutes),
-            "",
-            QUESTIONNAIRE_CONFIRM_OFFERS_HEADER,
-            self.format_selected_offers(main_offers),
         ]
+        if notes:
+            lines.append(QUESTIONNAIRE_CONFIRM_NOTES.format(notes=notes))
+        lines.extend(
+            [
+                QUESTIONNAIRE_CONFIRM_SLOT.format(
+                    slot=local_slot.strftime("%d.%m.%Y %H:%M"),
+                ),
+                QUESTIONNAIRE_CONFIRM_DURATION.format(duration_minutes=duration_minutes),
+                "",
+                QUESTIONNAIRE_CONFIRM_OFFERS_HEADER,
+                self.format_selected_offers(main_offers),
+            ],
+        )
         if extra_offers:
             lines.extend(
                 [

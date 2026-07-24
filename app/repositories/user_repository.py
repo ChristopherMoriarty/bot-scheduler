@@ -43,6 +43,7 @@ class UserRepository:
         username: str | None = None,
         name: str | None = None,
         phone: str | None = None,
+        notes: str | None = None,
     ) -> User:
         """Create and persist a new user."""
         user = User(
@@ -50,6 +51,7 @@ class UserRepository:
             username=username,
             name=name,
             phone=phone,
+            notes=notes,
         )
         self._session.add(user)
         await self._session.flush()

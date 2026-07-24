@@ -15,6 +15,7 @@ ADMIN_CLIENTS_DETAILS = (
     "<b>👤 Клієнт</b>\n"
     "Імʼя: {name}\n"
     "📱 Телефон: {phone}\n"
+    "💬 Примітка: {notes}\n"
     "✈️ Telegram: {telegram}\n"
     "📝 Записів: {count_label}\n\n"
     "<b>Найближчі записи:</b>\n{upcoming}\n\n"

@@ -1,6 +1,9 @@
 import re
+import secrets
+import time
 
 from app.core.constants import (
+    ADMIN_BOOKING_SKIP_TOKEN,
     ADMIN_CLIENTS_BUTTON,
     ADMIN_CLIENTS_UNKNOWN_NAME,
     ADMIN_SCHEDULE_COUNT_FEW,
@@ -11,6 +14,7 @@ from app.core.constants import (
     UA_PHONE_DIGITS_LOCAL,
     UA_PHONE_DIGITS_WITH_COUNTRY,
     USER_NAME_MAX_LENGTH,
+    USER_NOTES_MAX_LENGTH,
     USER_PHONE_MAX_LENGTH,
 )
 from app.exceptions.user import InvalidUserValueError, UserNotFoundError
@@ -63,11 +67,17 @@ class UserService:
         value = int(digits) if digits else 0
         return -value if value else -1
 
+    @staticmethod
+    def offline_telegram_id_without_phone() -> int:
+        """Build a unique negative telegram id for walk-ins without a phone."""
+        return -((int(time.time() * 1000) % 10**11) * 1000 + secrets.randbelow(1000)) - 1
+
     async def get_or_create_by_phone(
         self,
         *,
         name: str,
         phone: str,
+        notes: str | None = None,
     ) -> User:
         """
         Return an existing client by phone or create an offline walk-in user.
@@ -77,17 +87,58 @@ class UserService:
         """
         user = await self._repository.get_by_phone(phone)
         if user is not None:
-            return await self.update_profile(user, name=name, phone=phone)
+            return await self.update_walk_in_profile(
+                user,
+                name=name,
+                phone=phone,
+                notes=notes,
+            )
 
         telegram_id = self.offline_telegram_id_for_phone(phone)
         existing = await self._repository.get_by_telegram_id(telegram_id)
         if existing is not None:
-            return await self.update_profile(existing, name=name, phone=phone)
+            return await self.update_walk_in_profile(
+                existing,
+                name=name,
+                phone=phone,
+                notes=notes,
+            )
 
         return await self._repository.create(
             telegram_id=telegram_id,
             name=name,
             phone=phone,
+            notes=notes,
+        )
+
+    async def get_or_create_walk_in(
+        self,
+        *,
+        name: str,
+        phone: str | None = None,
+        notes: str | None = None,
+    ) -> User:
+        """
+        Create or reuse a walk-in client by phone, or create a notes-only client.
+
+        At least one of ``phone`` / ``notes`` should be provided by the caller.
+        """
+        if phone:
+            return await self.get_or_create_by_phone(
+                name=name,
+                phone=phone,
+                notes=notes,
+            )
+
+        telegram_id = self.offline_telegram_id_without_phone()
+        while await self._repository.get_by_telegram_id(telegram_id) is not None:
+            telegram_id = self.offline_telegram_id_without_phone()
+
+        return await self._repository.create(
+            telegram_id=telegram_id,
+            name=name,
+            phone=None,
+            notes=notes,
         )
 
     def needs_questionnaire(self, user: User) -> bool:
@@ -120,6 +171,24 @@ class UserService:
             raise InvalidUserValueError("Phone number is too long")
         return phone
 
+    def parse_optional_phone(self, raw: str) -> str | None:
+        """Parse phone or return None when the admin skip token is used."""
+        cleaned = raw.strip()
+        if cleaned == ADMIN_BOOKING_SKIP_TOKEN:
+            return None
+        return self.parse_phone(cleaned)
+
+    def parse_optional_notes(self, raw: str) -> str | None:
+        """Parse notes or return None when the admin skip token is used."""
+        cleaned = raw.strip()
+        if cleaned == ADMIN_BOOKING_SKIP_TOKEN:
+            return None
+        if not cleaned:
+            raise InvalidUserValueError("Notes cannot be empty")
+        if len(cleaned) > USER_NOTES_MAX_LENGTH:
+            raise InvalidUserValueError("Notes are too long")
+        return cleaned
+
     async def update_profile(
         self,
         user: User,
@@ -130,6 +199,21 @@ class UserService:
         """Persist questionnaire profile fields on the user."""
         user.name = name
         user.phone = phone
+        await self._repository.save(user)
+        return user
+
+    async def update_walk_in_profile(
+        self,
+        user: User,
+        *,
+        name: str,
+        phone: str | None,
+        notes: str | None,
+    ) -> User:
+        """Persist admin walk-in profile fields including optional notes."""
+        user.name = name
+        user.phone = phone
+        user.notes = notes
         await self._repository.save(user)
         return user
 

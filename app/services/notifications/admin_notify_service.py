@@ -84,6 +84,7 @@ class AdminNotifyService:
         body = ADMIN_APPOINTMENT_NOTIFY_BODY.format(
             name=escape(user.name or ADMIN_APPOINTMENT_UNKNOWN),
             phone=escape(user.phone or ADMIN_APPOINTMENT_UNKNOWN),
+            notes=escape(user.notes or ADMIN_APPOINTMENT_UNKNOWN),
             telegram=telegram,
             slot=local.strftime("%d.%m.%Y %H:%M"),
             duration=duration,
